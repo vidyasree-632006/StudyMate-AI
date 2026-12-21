@@ -1,0 +1,15 @@
+{% extends 'assistant/base.html' %}
+{% block title %}Delete item | StudyMate AI{% endblock %}
+{% block eyebrow %}PLEASE CONFIRM{% endblock %}
+{% block page_title %}Delete this item?{% endblock %}
+{% block content %}
+<section class="panel confirm-panel">
+    <span class="stat-icon amber">!</span>
+    <p>You are about to delete <strong>{{ object.title }}</strong>. This cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="button button-danger" type="submit">Yes, delete it</button>
+        <a class="button button-quiet" href="{% url cancel_url %}">Keep it</a>
+    </form>
+</section>
+{% endblock %}

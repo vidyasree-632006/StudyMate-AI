@@ -1,0 +1,25 @@
+{% extends 'assistant/base.html' %}
+{% block title %}AI assistant | StudyMate AI{% endblock %}
+{% block eyebrow %}LEARN WITH A LOCAL AI{% endblock %}
+{% block page_title %}AI study assistant{% endblock %}
+{% block content %}
+<section class="ai-intro"><span class="promo-icon">✦</span><div><h2>Your patient study companion</h2><p>Ask academic questions, request step-by-step explanations, summaries, or programming help. Relevant saved notes are added as study context when possible.</p></div></section>
+{% if connection_error %}<div class="message warning ai-status"><strong>Ollama is not available.</strong> {{ connection_error }} Install and start Ollama, then install a model. Example: <code>ollama list</code> checks installed models; <code>ollama pull llama3.2:3b</code> installs the default model. Restart this page to select an installed model.</div>{% elif models %}<div class="message success ai-status">Ollama connected. Installed models: {% for model in models %}<code>{{ model }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% else %}<div class="message warning ai-status">Ollama is running, but no installed models were returned. Use <code>ollama list</code> to check, then install a model you prefer.</div>{% endif %}
+<section class="panel chat-panel">
+    <div class="section-heading"><div><p class="eyebrow">CONVERSATION</p><h2>Ask, explore, understand</h2></div><form method="post">{% csrf_token %}<input type="hidden" name="action" value="clear"><button class="button button-quiet" type="submit">Clear chat</button></form></div>
+    <div class="chat-history" aria-live="polite">
+        {% for turn in history %}
+            <article class="chat-message {% if turn.role == 'user' %}user-message{% else %}assistant-message{% endif %}"><span class="message-label">{% if turn.role == 'user' %}You{% else %}StudyMate AI{% endif %}</span><p>{{ turn.content|linebreaksbr }}</p></article>
+        {% empty %}
+            <div class="empty-state compact"><span class="empty-icon">✦</span><h3>What are you studying today?</h3><p>Try “Explain recursion step by step” or “Summarize my notes on photosynthesis”.</p></div>
+        {% endfor %}
+    </div>
+    <form method="post" class="chat-form" novalidate>
+        {% csrf_token %}
+        {% if form.question.errors %}<div class="field-errors">{{ form.question.errors }}</div>{% endif %}
+        <label for="{{ form.question.id_for_label }}">Your question</label>{{ form.question }}
+        <div class="chat-controls"><div class="model-picker"><label for="{{ form.model.id_for_label }}">Ollama model</label>{{ form.model }}</div><button class="button button-primary" type="submit">Send message</button></div>
+        {% if form.model.errors %}<div class="field-errors">{{ form.model.errors }}</div>{% endif %}
+    </form>
+</section>
+{% endblock %}

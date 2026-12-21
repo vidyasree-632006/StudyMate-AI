@@ -1,0 +1,86 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17253f">
+    <title>{% block title %}StudyMate AI{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'assistant/styles.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{% url 'dashboard' %}">
+            <span class="brand-mark">S</span>
+            <span>StudyMate<span class="brand-accent"> AI</span><small>Your learning space</small></span>
+        </a>
+        <nav class="navigation" aria-label="Main navigation">
+            <span class="nav-label">WORKSPACE</span>
+            <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span>⌂</span> Overview</a>
+            <a href="{% url 'task_list' %}" class="{% if 'task' in request.resolver_match.url_name %}active{% endif %}"><span>✓</span> My tasks</a>
+            <a href="{% url 'note_list' %}" class="{% if 'note' in request.resolver_match.url_name %}active{% endif %}"><span>▤</span> Study notes</a>
+            <a href="{% url 'chat' %}" class="{% if request.resolver_match.url_name == 'chat' %}active{% endif %}"><span>✦</span> AI assistant</a>
+            <a href="{% url 'study_planner' %}" class="{% if request.resolver_match.url_name == 'study_planner' %}active{% endif %}"><span>◷</span> Study planner</a>
+            <a href="{% url 'search' %}" class="{% if request.resolver_match.url_name == 'search' %}active{% endif %}"><span>⌕</span> Search everything</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="profile-chip"><span class="avatar">{{ user.username|first|upper }}</span><span class="profile-name">{{ user.username }}<small>Personal workspace</small></span></div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="nav-logout" type="submit">Sign out</button>
+            </form>
+        </div>
+    </aside>
+    <div class="mobile-bar">
+        <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">S</span><span>StudyMate<span class="brand-accent"> AI</span></span></a>
+        <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
+    </div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">{% block eyebrow %}YOUR STUDY WORKSPACE{% endblock %}</p>
+                <h1>{% block page_title %}Welcome back{% endblock %}</h1>
+            </div>
+            <form class="top-search" action="{% url 'search' %}" method="get">
+                <label class="sr-only" for="top-search-input">Search tasks and notes</label>
+                <input id="top-search-input" type="search" name="q" placeholder="Search your workspace">
+                <button type="submit">Search</button>
+            </form>
+        </header>
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+{% else %}
+    <main class="auth-shell">
+        <a class="brand auth-brand" href="{% url 'login' %}">
+            <span class="brand-mark">S</span>
+            <span>StudyMate<span class="brand-accent"> AI</span><small>Your learning space</small></span>
+        </a>
+        {% if messages %}
+            <div class="messages" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>
+        {% endif %}
+        {% block auth_content %}{% endblock %}
+    </main>
+{% endif %}
+<script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    if (menuButton && sidebar) {
+        menuButton.addEventListener('click', () => {
+            const expanded = menuButton.getAttribute('aria-expanded') === 'true';
+            menuButton.setAttribute('aria-expanded', String(!expanded));
+            sidebar.classList.toggle('is-open', !expanded);
+        });
+    }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

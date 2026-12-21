@@ -1,0 +1,34 @@
+{% extends 'assistant/base.html' %}
+{% block title %}Study notes | StudyMate AI{% endblock %}
+{% block eyebrow %}YOUR KNOWLEDGE LIBRARY{% endblock %}
+{% block page_title %}Study notes{% endblock %}
+{% block content %}
+<div class="page-actions"><p>Organize your learning by subject and keep important ideas close.</p><a class="button button-primary" href="{% url 'note_create' %}">+ Create note</a></div>
+<section class="panel filter-panel">
+    <form method="get" class="filter-form note-filter">
+        <label class="sr-only" for="note-q">Search notes</label><input id="note-q" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search title, subject or note content">
+        <label class="sr-only" for="note-subject">Subject</label><select id="note-subject" class="form-control" name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject }}" {% if selected_subject == subject %}selected{% endif %}>{{ subject }}</option>{% endfor %}</select>
+        <button class="button button-secondary" type="submit">Search notes</button>
+    </form>
+</section>
+{% if notes %}
+    {% regroup notes by subject as subject_groups %}
+    {% for group in subject_groups %}
+        <section class="note-group">
+            <div class="section-heading"><div><p class="eyebrow">SUBJECT</p><h2>{{ group.grouper }}</h2></div><span class="muted">{{ group.list|length }} note{{ group.list|length|pluralize }}</span></div>
+            <div class="note-grid">
+                {% for note in group.list %}
+                    <article class="note-card">
+                        <div class="note-card-top"><span class="subject-chip">{{ note.subject }}</span><span class="muted">Updated {{ note.updated_at|date:"M j, Y" }}</span></div>
+                        <h3>{{ note.title }}</h3>
+                        <p class="note-preview">{{ note.content|truncatechars:240|linebreaksbr }}</p>
+                        <div class="note-card-footer"><small>Created {{ note.created_at|date:"M j, Y" }}</small><div class="card-actions"><a class="small-action" href="{% url 'note_edit' note.pk %}">Edit</a><a class="small-action danger-link" href="{% url 'note_delete' note.pk %}">Delete</a></div></div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+{% else %}
+    <section class="panel"><div class="empty-state"><span class="empty-icon">▤</span><h3>{% if query or selected_subject %}No matching notes{% else %}Your notes library is empty{% endif %}</h3><p>{% if query or selected_subject %}Try a different search or subject.{% else %}Create notes for class, revision, or ideas you want to remember.{% endif %}</p><a class="button button-primary" href="{% url 'note_create' %}">Create a note</a></div></section>
+{% endif %}
+{% endblock %}

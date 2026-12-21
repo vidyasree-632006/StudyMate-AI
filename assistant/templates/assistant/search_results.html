@@ -1,0 +1,26 @@
+{% extends 'assistant/base.html' %}
+{% block title %}Search | StudyMate AI{% endblock %}
+{% block eyebrow %}FIND YOUR MATERIAL{% endblock %}
+{% block page_title %}Search everything{% endblock %}
+{% block content %}
+<section class="panel filter-panel">
+    <form method="get" class="filter-form global-search">
+        <label class="sr-only" for="global-q">Search tasks and notes</label><input id="global-q" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search tasks, subjects, descriptions and notes">
+        <button class="button button-primary" type="submit">Search</button>
+    </form>
+</section>
+{% if query %}
+<div class="content-grid search-grid">
+    <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">PLANNER</p><h2>Tasks</h2></div><span class="muted">{{ tasks|length }} results</span></div>
+        {% for task in tasks %}<article class="search-result"><div class="row-main"><a class="row-title" href="{% url 'task_edit' task.pk %}">{{ task.title }}</a><span>{{ task.subject }} · {{ task.priority }} · {% if task.completed %}Completed{% else %}Pending{% endif %}{% if task.due_date %} · Due {{ task.due_date|date:"M j, Y" }}{% endif %}</span><p>{{ task.description|truncatechars:160 }}</p></div></article>{% empty %}<p class="muted">No matching tasks.</p>{% endfor %}
+    </section>
+    <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">KNOWLEDGE LIBRARY</p><h2>Notes</h2></div><span class="muted">{{ notes|length }} results</span></div>
+        {% for note in notes %}<article class="search-result"><div class="row-main"><a class="row-title" href="{% url 'note_edit' note.pk %}">{{ note.title }}</a><span>{{ note.subject }} · Updated {{ note.updated_at|date:"M j, Y" }}</span><p>{{ note.content|truncatechars:180 }}</p></div></article>{% empty %}<p class="muted">No matching notes.</p>{% endfor %}
+    </section>
+</div>
+{% else %}
+<section class="panel"><div class="empty-state"><span class="empty-icon">⌕</span><h3>Search your study space</h3><p>Enter a topic, subject, task, or phrase to find matching material.</p></div></section>
+{% endif %}
+{% endblock %}

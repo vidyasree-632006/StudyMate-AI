@@ -1,0 +1,17 @@
+{% extends 'assistant/base.html' %}
+{% block title %}{{ page_title }} | StudyMate AI{% endblock %}
+{% block eyebrow %}STUDY NOTES{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+    <p class="form-intro">Capture explanations, revision points, and useful examples.</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>
+        {% endfor %}
+        <div class="form-actions"><button class="button button-primary" type="submit">Save note</button><a class="button button-quiet" href="{% url 'note_list' %}">Cancel</a></div>
+    </form>
+</section>
+{% endblock %}

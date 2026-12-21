@@ -1,0 +1,13 @@
+{% extends 'assistant/base.html' %}
+{% block title %}Create account | StudyMate AI{% endblock %}
+{% block auth_content %}
+<section class="auth-card">
+    <p class="eyebrow">GET STARTED</p><h1>Create your study space</h1><p class="auth-subtitle">Your tasks, notes, and conversations are private to your account.</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+        <button class="button button-primary button-wide" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+</section>
+{% endblock %}

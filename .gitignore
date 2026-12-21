@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Django and local data
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+media/
+staticfiles/
+
+# Secrets and local environment configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets.json
+credentials.json
+*_credentials.*
+service-account*.json
+.aws/
+.ssh/
+credentials/
+
+# Test and coverage output
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+
+# Editor and operating-system files
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+{% extends 'assistant/base.html' %}
+{% block title %}Study planner | StudyMate AI{% endblock %}
+{% block eyebrow %}PLAN WITH PURPOSE{% endblock %}
+{% block page_title %}AI study planner{% endblock %}
+{% block content %}
+<div class="planner-layout">
+    <section class="panel form-panel planner-form-panel">
+        <p class="eyebrow">YOUR PLAN INPUTS</p><h2>Tell us what you need to cover</h2><p class="form-intro">The local model will create a realistic daily timetable based on your time and exam date.</p>
+        {% if connection_error %}<div class="message warning">{{ connection_error }} Use <code>ollama list</code> to verify installed models and start Ollama before generating a plan.</div>{% elif not models %}<div class="message warning">No installed Ollama models found. Check with <code>ollama list</code> and install a model to generate a plan.</div>{% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+                <div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>
+            {% endfor %}
+            <button class="button button-primary button-wide" type="submit">Generate my study plan</button>
+        </form>
+    </section>
+    <section class="panel plan-output">
+        <p class="eyebrow">YOUR TIMETABLE</p><h2>{% if plan %}Study plan{% else %}Your plan will appear here{% endif %}</h2>
+        {% if plan %}<div class="plan-content">{{ plan|linebreaksbr }}</div>{% else %}<div class="empty-state compact"><span class="empty-icon">◷</span><p>Enter your subjects, topics, available hours, exam date, and difficulty to build a plan with study blocks, breaks, revision, and daily goals.</p></div>{% endif %}
+    </section>
+</div>
+{% endblock %}

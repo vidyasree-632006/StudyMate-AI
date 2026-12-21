@@ -1,0 +1,32 @@
+{% extends 'assistant/base.html' %}
+{% block title %}My tasks | StudyMate AI{% endblock %}
+{% block eyebrow %}STAY ON TRACK{% endblock %}
+{% block page_title %}My tasks{% endblock %}
+{% block content %}
+<div class="page-actions"><p>Plan your next steps, track deadlines, and celebrate completed work.</p><a class="button button-primary" href="{% url 'task_create' %}">+ Add task</a></div>
+<section class="panel filter-panel">
+    <form method="get" class="filter-form">
+        <label class="sr-only" for="task-q">Search tasks</label><input id="task-q" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search title, subject or description">
+        <label class="sr-only" for="task-subject">Subject</label><select id="task-subject" class="form-control" name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject }}" {% if selected_subject == subject %}selected{% endif %}>{{ subject }}</option>{% endfor %}</select>
+        <label class="sr-only" for="task-priority">Priority</label><select id="task-priority" class="form-control" name="priority"><option value="">All priorities</option>{% for value,label in priorities %}<option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>{{ label }} priority</option>{% endfor %}</select>
+        <label class="sr-only" for="task-status">Completion</label><select id="task-status" class="form-control" name="status"><option value="">All statuses</option><option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option><option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Completed</option></select>
+        <button class="button button-secondary" type="submit">Apply filters</button>
+    </form>
+</section>
+<section class="panel table-panel">
+    <div class="section-heading"><div><p class="eyebrow">TASK BOARD</p><h2>{{ tasks|length }} task{{ tasks|length|pluralize }}</h2></div></div>
+    {% if tasks %}
+        <div class="task-list">
+            {% for task in tasks %}
+                <article class="task-card {% if task.completed %}task-done{% elif task.due_date and task.due_date < today %}task-overdue{% endif %}">
+                    <form method="post" action="{% url 'task_toggle' task.pk %}" class="inline-form">{% csrf_token %}<button class="check-button {% if task.completed %}is-checked{% endif %}" type="submit" aria-label="{% if task.completed %}Mark pending{% else %}Mark complete{% endif %}">{% if task.completed %}✓{% endif %}</button></form>
+                    <div class="task-card-body"><h3 class="{% if task.completed %}completed-text{% endif %}">{{ task.title }}</h3><div class="task-meta"><span class="subject-chip">{{ task.subject }}</span><span class="priority priority-{{ task.priority|lower }}">{{ task.priority }}</span>{% if task.due_date %}<span class="due-label {% if not task.completed and task.due_date < today %}overdue-label{% endif %}">{% if not task.completed and task.due_date < today %}Overdue · {% endif %}Due {{ task.due_date|date:"M j, Y" }}</span>{% else %}<span class="due-label">No due date</span>{% endif %}</div>{% if task.description %}<p class="task-description">{{ task.description|linebreaksbr }}</p>{% endif %}</div>
+                    <div class="card-actions"><a class="small-action" href="{% url 'task_edit' task.pk %}">Edit</a><a class="small-action danger-link" href="{% url 'task_delete' task.pk %}">Delete</a></div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state"><span class="empty-icon">✓</span><h3>{% if query or selected_subject or selected_priority or selected_status %}No matching tasks{% else %}Your task list is clear{% endif %}</h3><p>{% if query or selected_subject or selected_priority or selected_status %}Try changing your search or filters.{% else %}Add a task to plan your study goals and deadlines.{% endif %}</p><a class="button button-primary" href="{% url 'task_create' %}">Add a task</a></div>
+    {% endif %}
+</section>
+{% endblock %}
